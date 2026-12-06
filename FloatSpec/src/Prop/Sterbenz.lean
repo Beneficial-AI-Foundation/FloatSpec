@@ -214,3 +214,46 @@ theorem sterbenz (x y : ℝ)
       simpa [Std.Do.PostCond.noThrow, wp, pure] using h hfmt_yx
     simpa [sub_eq_add_neg] using hfmt_neg
   · exact sterbenz_aux (beta := beta) (fexp := fexp) x y hx hy hβ ⟨hyx, h_bound.2⟩
+
+/-- Rounding fixes a Sterbenz difference.
+
+FloatSpec extension of Flocq's `sterbenz`: combines it with
+`Generic_fmt.roundR_generic`, so any valid integer rounding returns the
+difference of two representable values within a factor of two of each other
+unchanged. -/
+theorem round_sterbenz_sub (rnd : ℝ → Int) [FloatSpec.Core.Generic_fmt.Valid_rnd rnd]
+  (x y : ℝ)
+  (hx : generic_format beta fexp x) (hy : generic_format beta fexp y)
+  (hβ : 1 < beta)
+  (h_bound : y / 2 ≤ x ∧ x ≤ 2 * y) :
+  FloatSpec.Core.Generic_fmt.roundR beta fexp rnd (x - y) = x - y :=
+  FloatSpec.Core.Generic_fmt.roundR_generic beta fexp rnd (x - y) hβ
+    (sterbenz (beta := beta) (fexp := fexp) x y hx hy hβ h_bound)
+
+/-- Error of a subtraction of rounded operands under the Sterbenz condition.
+
+FloatSpec extension of Flocq's `sterbenz`: when the rounded operands
+`roundR rx x` and `roundR ry y` satisfy the Sterbenz condition, the error of
+the rounded subtraction with respect to the exact difference `x - y` equals
+the operand-error term `(roundR rx x - x) - (roundR ry y - y)`; the
+subtraction itself adds zero error. -/
+theorem round_sub_round_error_eq
+  (rx ry rs : ℝ → Int)
+  [FloatSpec.Core.Generic_fmt.Valid_rnd rx] [FloatSpec.Core.Generic_fmt.Valid_rnd ry]
+  [FloatSpec.Core.Generic_fmt.Valid_rnd rs]
+  (x y : ℝ)
+  (hβ : 1 < beta)
+  (h_bound :
+    FloatSpec.Core.Generic_fmt.roundR beta fexp ry y / 2 ≤
+        FloatSpec.Core.Generic_fmt.roundR beta fexp rx x ∧
+      FloatSpec.Core.Generic_fmt.roundR beta fexp rx x ≤
+        2 * FloatSpec.Core.Generic_fmt.roundR beta fexp ry y) :
+  FloatSpec.Core.Generic_fmt.roundR beta fexp rs
+      (FloatSpec.Core.Generic_fmt.roundR beta fexp rx x -
+        FloatSpec.Core.Generic_fmt.roundR beta fexp ry y) - (x - y) =
+    (FloatSpec.Core.Generic_fmt.roundR beta fexp rx x - x) -
+      (FloatSpec.Core.Generic_fmt.roundR beta fexp ry y - y) := by
+  rw [round_sterbenz_sub (beta := beta) (fexp := fexp) rs _ _
+    (FloatSpec.Core.Generic_fmt.generic_format_roundR beta fexp rx x hβ)
+    (FloatSpec.Core.Generic_fmt.generic_format_roundR beta fexp ry y hβ) hβ h_bound]
+  ring
