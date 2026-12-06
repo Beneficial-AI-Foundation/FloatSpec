@@ -33,7 +33,7 @@
     "Other": {
       "admit": 0,
       "axiom": 0,
-      "lean_files": 21,
+      "lean_files": 22,
       "placeholder": 0,
       "sorry": 0
     },
@@ -52,7 +52,7 @@
       "sorry": 0
     }
   },
-  "lean_files": 76,
+  "lean_files": 77,
   "placeholder_semantics_count": 0,
   "sorry_count": 0,
   "spec_weakened_count": 0
